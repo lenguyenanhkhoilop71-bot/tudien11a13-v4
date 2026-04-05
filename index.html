@@ -1,0 +1,699 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>TỤ ĐIỆN - CYBER REALISM UNIFIED | ENHANCED AI</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;700&family=Orbitron:wght@400;700&family=Rajdhani:wght@400;600;700&display=swap');
+
+        :root {
+            --cyan-glow: #00FFFF;
+            --cyan-text: #00FFFF;
+            --pink-glow: #ff0055;
+            --dark-bg: #000000;
+            --panel-bg: rgba(0, 0, 0, 0.85);
+            --font-title: 'Orbitron', sans-serif;
+            --font-body: 'Rajdhani', sans-serif;
+            --font-game: 'Chakra Petch', sans-serif;
+        }
+
+        body, html { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; background-color: #0a0a2a; color: #fff; font-family: var(--font-game); touch-action: none; }
+
+        #boot-screen { 
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%; 
+            background: radial-gradient(circle at center, #0a0f2a, #000000); 
+            z-index: 9999; display: flex; justify-content: center; align-items: center; flex-direction: column; 
+            overflow: hidden;
+        }
+        #boot-canvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            pointer-events: none;
+        }
+        .boot-content {
+            position: relative;
+            z-index: 2;
+            text-align: center;
+            background: rgba(0,0,0,0.6);
+            padding: 40px;
+            border-radius: 30px;
+            backdrop-filter: blur(8px);
+            border: 1px solid rgba(0,255,255,0.5);
+            box-shadow: 0 0 50px rgba(0,255,255,0.3);
+        }
+        
+        #game { display: none; position: fixed; top: 0; left: 0; z-index: 1; }
+        
+        #ui { position: fixed; top: 20px; left: 20px; z-index: 100; display: none; pointer-events: none; }
+        .stat-box { background: rgba(0, 0, 0, 0.7); border: 2px solid #0ff; padding: 10px 15px; margin-bottom: 10px; border-radius: 8px; box-shadow: 0 0 15px rgba(0,255,255,0.5); border-left: 5px solid #0ff; font-family: var(--font-game); backdrop-filter: blur(5px); }
+        #hp-display { color: #ff0044; font-size: 1.5em; text-shadow: 0 0 10px #ff0044; }
+        .progress { width: 100%; height: 12px; border: 1px solid #0ff; border-radius: 6px; margin-top: 5px; overflow: hidden; background: #000; }
+        #fill { height: 100%; background: linear-gradient(90deg, #ff6600, #ff00aa); width: 0%; transition: 0.5s; }
+
+        #mobile-controls { position: fixed; bottom: 30px; left: 0; width: 100%; height: 100px; z-index: 500; display: none; justify-content: space-between; padding: 0 40px; box-sizing: border-box; pointer-events: none; }
+        .m-group { display: flex; gap: 20px; pointer-events: auto; }
+        .m-btn { width: 80px; height: 80px; border-radius: 50%; border: 3px solid var(--cyan-glow); background: rgba(0,0,0,0.6); display: flex; justify-content: center; align-items: center; font-size: 30px; font-weight: bold; color: #fff; box-shadow: 0 0 15px var(--cyan-glow), inset 0 0 10px var(--cyan-glow); touch-action: manipulation; user-select: none; }
+        .m-btn:active { background: var(--cyan-glow); color: #000; box-shadow: 0 0 30px var(--cyan-glow); }
+        #btn-shoot { border-color: var(--pink-glow); color: var(--pink-glow); box-shadow: 0 0 15px var(--pink-glow), inset 0 0 10px var(--pink-glow); }
+        #btn-shoot:active { background: var(--pink-glow); color: #fff; box-shadow: 0 0 30px var(--pink-glow); }
+
+        #quiz-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.95); display: none; justify-content: center; align-items: center; z-index: 1000; backdrop-filter: blur(8px); }
+        #quiz-box { background: #0a0a1a; border: 4px solid #0ff; padding: 40px; width: 90%; max-width: 600px; text-align: center; border-radius: 20px; box-shadow: 0 0 60px #0ff; position: relative; font-family: var(--font-game); }
+        .opt { background: #111; border: 1px solid #0ff; padding: 12px; margin: 10px 0; cursor: pointer; transition: 0.3s; border-radius: 10px; text-align: left; }
+        .opt:hover { background: #0ff; color: #000; font-weight: bold; transform: translateX(10px); }
+
+        #leaderboard-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.95); display: none; justify-content: center; align-items: center; z-index: 2000; backdrop-filter: blur(8px); }
+        #leaderboard-box { background: #0a0a1a; border: 4px solid #0ff; padding: 20px; width: 90%; max-width: 800px; border-radius: 20px; box-shadow: 0 0 60px #0ff; font-family: var(--font-game); max-height: 80vh; overflow-y: auto; }
+        .lb-entry { display: flex; justify-content: space-between; border-bottom: 1px solid rgba(0,255,255,0.3); padding: 12px 15px; font-size: 1rem; }
+        .lb-header { background: rgba(0,255,255,0.2); font-weight: bold; border-bottom: 2px solid #0ff; position: sticky; top: 0; background: #0a0a1a; z-index: 1; }
+        .lb-rank { width: 60px; }
+        .lb-name { flex: 2; text-align: left; }
+        .lb-time { width: 110px; text-align: center; }
+        .lb-date { width: 130px; text-align: center; font-size: 0.8rem; }
+        .close-lb { background: #0ff; color: #000; border: none; padding: 10px 20px; margin-top: 20px; cursor: pointer; font-weight: bold; font-family: var(--font-game); border-radius: 8px; }
+
+        #interface-layer { position: absolute; top: 0; left: 0; width: 100%; height: 100%; z-index: 20; display: none; justify-content: center; align-items: center; pointer-events: none; }
+        .menu-panel { position: relative; pointer-events: auto; display: none; }
+
+        .outer-glow-box { background-color: var(--panel-bg); border: 2px solid var(--cyan-glow); border-radius: 20px; padding: 40px; box-shadow: 0 0 30px var(--cyan-glow), inset 0 0 15px rgba(0, 255, 255, 0.3); text-align: center; display: flex; flex-direction: column; align-items: center; max-width: 90%; }
+        .scifi-text-title { font-family: var(--font-title); font-size: 50px; font-weight: 700; color: var(--cyan-text); margin: 0 0 10px 0; letter-spacing: 5px; text-transform: uppercase; text-shadow: 0 0 15px var(--cyan-text), 0 0 25px rgba(0, 255, 255, 0.5); }
+        .scifi-text-subtitle { font-family: var(--font-body); font-size: 20px; font-weight: 600; color: var(--cyan-text); margin: 0 0 30px 0; letter-spacing: 8px; text-transform: uppercase; opacity: 0.8; }
+        
+        .scifi-input-group { border: 2px solid var(--cyan-glow); padding: 10px; margin-bottom: 30px; width: 100%; box-sizing: border-box; }
+        .scifi-input { background: transparent; border: none; color: #fff; font-family: var(--font-body); font-size: 20px; width: 100%; text-align: center; outline: none; }
+        
+        .scifi-button { background-color: var(--cyan-glow); border: 2px solid var(--cyan-glow); color: #000; font-family: var(--font-body); font-size: 20px; font-weight: 700; padding: 15px 30px; margin: 10px; cursor: pointer; outline: none; transition: all 0.2s ease; text-transform: uppercase; letter-spacing: 1px; clip-path: polygon(10% 0%, 100% 0%, 90% 100%, 0% 100%); }
+        .scifi-button:hover { background-color: #fff; border-color: #fff; box-shadow: 0 0 20px #fff; transform: scale(1.05); }
+
+        .button-group { display: flex; gap: 20px; flex-wrap: wrap; justify-content: center; }
+        
+        .flash-red {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(255, 0, 0, 0.5);
+            pointer-events: none;
+            z-index: 3000;
+            animation: flashFade 0.15s ease-out forwards;
+        }
+        @keyframes flashFade {
+            0% { opacity: 0.8; }
+            100% { opacity: 0; visibility: hidden; }
+        }
+    </style>
+</head>
+<body>
+
+    <audio id="bg-music" loop>
+        <source src="https://www.soundhelix.com/examples/mp3/SoundHelix-Song-15.mp3" type="audio/mpeg">
+    </audio>
+    <audio id="alert-sound" preload="auto">
+        <source src="https://www.soundjay.com/misc/sounds/bell-ringing-05.mp3" type="audio/mpeg">
+    </audio>
+    <audio id="explode-sound" preload="auto">
+        <source src="https://www.soundjay.com/misc/sounds/explosion-01.mp3" type="audio/mpeg">
+    </audio>
+
+    <div id="boot-screen">
+        <canvas id="boot-canvas"></canvas>
+        <div class="boot-content">
+            <h1 class="scifi-text-title" style="font-size: 40px; color: #0ff;">⚡ TỤ ĐIỆN ⚡</h1>
+            <p class="scifi-text-subtitle">HỆ THỐNG ĐIỀU KHIỂN</p>
+            <div>
+                <button class="scifi-button" onclick="selectDevice('pc')">💻 PC / LAPTOP</button>
+                <button class="scifi-button" onclick="selectDevice('mobile')">📱 ĐIỆN THOẠI</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="interface-layer">
+        <div id="main-menu-panel" class="menu-panel">
+            <div class="outer-glow-box">
+                <h1 class="scifi-text-title">TỤ ĐIỆN</h1>
+                <p class="scifi-text-subtitle">PLAYER IDENTIFICATION</p>
+                <div class="scifi-input-group">
+                    <input type="text" id="player-name" class="scifi-input" placeholder="ENTER NAME..." maxlength="12">
+                </div>
+                <div class="button-group">
+                    <button class="scifi-button" id="start-btn">BẮT ĐẦU CHIẾN DỊCH</button>
+                    <button class="scifi-button" id="lb-btn">🏆 LEADERBOARD</button>
+                </div>
+            </div>
+        </div>
+
+        <div id="end-menu-panel" class="menu-panel">
+            <div class="outer-glow-box">
+                <h1 id="v-title" class="scifi-text-title">MISSION ACCOMPLISHED</h1>
+                <p id="v-msg" class="scifi-text-subtitle result-label" style="font-size: 20px;"></p>
+                <div class="button-group">
+                    <button class="scifi-button" onclick="location.reload()">REBOOT SYSTEM</button>
+                    <button class="scifi-button" id="lb-end-btn">🏆 LEADERBOARD</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="ui">
+        <div class="stat-box">HP: <span id="hp-display">❤️❤️❤️❤️❤️❤️❤️❤️❤️❤️</span></div>
+        <div class="stat-box">PROGRESS: <div class="progress"><div id="fill"></div></div> <center><span id="count">0</span>/50</center></div>
+        <div class="stat-box">⚡ AMMO: <span id="ammo" style="color:yellow">0</span> | 🔥 STREAK: <span id="streak">0</span></div>
+        <div class="stat-box">TIME: <span id="timer">0</span>s</div>
+    </div>
+
+    <div id="mobile-controls">
+        <div class="m-group">
+            <div class="m-btn" id="btn-left">←</div>
+            <div class="m-btn" id="btn-right">→</div>
+        </div>
+        <div class="m-group">
+            <div class="m-btn" id="btn-jump">↑</div>
+            <div class="m-btn" id="btn-shoot">⚡</div>
+        </div>
+    </div>
+
+    <div id="quiz-overlay">
+        <div id="quiz-box">
+            <div style="position: absolute; top:0; left:0; width:100%; height:5px; background:#0ff; box-shadow: 0 0 15px #0ff;"></div>
+            <p id="q-txt" style="font-size: 1.1em; min-height: 60px; line-height: 1.6; color: #fff;"></p>
+            <div id="options"></div>
+        </div>
+    </div>
+
+    <div id="leaderboard-overlay">
+        <div id="leaderboard-box">
+            <h2 style="color:#0ff; text-align:center;">🏆 BẢNG XẾP HẠNG (THỜI GIAN NHANH NHẤT) 🏆</h2>
+            <div id="leaderboard-list" style="max-height: 55vh; overflow-y: auto;"></div>
+            <button class="close-lb" onclick="document.getElementById('leaderboard-overlay').style.display='none'">ĐÓNG</button>
+        </div>
+    </div>
+
+    <canvas id="game"></canvas>
+
+    <script>
+        // ---------------------- NGÂN HÀNG CÂU HỎI ----------------------
+        const FULL_QA_BANK = [
+            { q: "Tụ điện là hệ thống gồm:", o: ["Hai vật dẫn đặt gần nhau ngăn cách bởi điện môi", "Hai vật dẫn tiếp xúc nhau", "Hai bản kim loại đặt song song trong chân không", "Hai vật cách điện đặt gần nhau"], a: 0 },
+            { q: "Đại lượng đặc trưng cho khả năng tích điện của tụ điện là:", o: ["Điện dung C", "Hiệu điện thế U", "Cường độ điện trường E", "Điện tích Q"], a: 0 },
+            { q: "Đơn vị của điện dung trong hệ SI là:", o: ["Fara (F)", "Culong (C)", "Vôn (V)", "Ampe (A)"], a: 0 },
+            { q: "Công thức định nghĩa điện dung của tụ điện là:", o: ["C = Q/U", "C = U/Q", "C = Q.U", "C = 1/2 QU"], a: 0 },
+            { q: "Khi tăng hiệu điện thế giữa hai bản tụ lên 3 lần thì điện dung C của tụ:", o: ["Không đổi", "Tăng 3 lần", "Giảm 3 lần", "Tăng 9 lần"], a: 0 },
+            { q: "Điện dung của tụ điện phẳng tỉ lệ thuận với:", o: ["Diện tích đối diện S của hai bản", "Khoảng cách d giữa hai bản", "Điện tích Q của tụ", "Hiệu điện thế U"], a: 0 },
+            { q: "Năng lượng điện trường trong tụ điện được tính bằng:", o: ["W = 1/2 CU^2", "W = CU", "W = Q.U", "W = 1/2 QU^2"], a: 0 },
+            { q: "Nếu giảm khoảng cách giữa hai bản tụ phẳng đi 2 lần thì điện dung sẽ:", o: ["Tăng 2 lần", "Giảm 2 lần", "Tăng 4 lần", "Giảm 4 lần"], a: 0 },
+            { q: "Hằng số điện môi ε của chân không được quy ước là:", o: ["1", "0", "9.10^9", "8.85.10^-12"], a: 0 },
+            { q: "Đơn vị mF (miliFara) đổi ra Fara là:", o: ["10^-3 F", "10^-6 F", "10^-9 F", "10^3 F"], a: 0 },
+            { q: "Đơn vị μF (microFara) đổi ra Fara là:", o: ["10^-6 F", "10^-3 F", "10^-9 F", "10^-12 F"], a: 0 },
+            { q: "Đơn vị nF (nanoFara) đổi ra Fara là:", o: ["10^-9 F", "10^-6 F", "10^-3 F", "10^-12 F"], a: 0 },
+            { q: "Đơn vị pF (picoFara) đổi ra Fara là:", o: ["10^-12 F", "10^-9 F", "10^-6 F", "10^-3 F"], a: 0 },
+            { q: "Khi ghép nối tiếp 2 tụ C1 và C2, điện dung tương đương C là:", o: ["1/C = 1/C1 + 1/C2", "C = C1 + C2", "C = C1 - C2", "C = (C1+C2)/(C1.C2)"], a: 0 },
+            { q: "Khi ghép song song 2 tụ C1 và C2, điện dung tương đương C là:", o: ["C = C1 + C2", "1/C = 1/C1 + 1/C2", "C = C1.C2", "C = C1 - C2"], a: 0 },
+            { q: "Trong bộ tụ ghép nối tiếp, đại lượng nào sau đây là như nhau cho các tụ?", o: ["Điện tích Q", "Hiệu điện thế U", "Điện dung C", "Năng lượng W"], a: 0 },
+            { q: "Trong bộ tụ ghép song song, đại lượng nào sau đây là như nhau cho các tụ?", o: ["Hiệu điện thế U", "Điện tích Q", "Điện dung C", "Năng lượng W"], a: 0 },
+            { q: "Năng lượng của tụ điện tỉ lệ thuận với:", o: ["Bình phương hiệu điện thế U", "Khoảng cách giữa hai bản", "Cường độ dòng điện", "Thời gian nạp"], a: 0 },
+            { q: "Tụ điện có công dụng chính là:", o: ["Tích và phóng điện", "Tạo ra điện tích", "Làm nguồn điện một chiều", "Tăng điện thế"], a: 0 },
+            { q: "Ký hiệu của tụ điện trong sơ đồ mạch điện là:", o: ["Hai vạch đứng song song bằng nhau", "Một vạch dài một vạch ngắn", "Dấu ngã", "Đường gấp khúc"], a: 0 },
+            { q: "Công thức liên hệ U, E, d của tụ phẳng là:", o: ["U = E.d", "E = U.d", "U = E/d", "d = U.E"], a: 0 },
+            { q: "Điện dung của tụ điện phẳng không phụ thuộc vào yếu tố nào?", o: ["Điện tích của tụ", "Diện tích bản tụ", "Khoảng cách bản tụ", "Bản chất điện môi"], a: 0 },
+            { q: "Sau khi nạp điện, nếu ngắt tụ khỏi nguồn, đại lượng nào sẽ không đổi?", o: ["Điện tích Q", "Hiệu điện thế U", "Năng lượng W", "Cường độ điện trường E"], a: 0 },
+            { q: "Nối tụ vào nguồn điện có U không đổi, nếu thay đổi điện dung C thì đại lượng nào không đổi?", o: ["Hiệu điện thế U", "Điện tích Q", "Năng lượng W", "Cường độ điện trường E"], a: 0 },
+            { q: "Một tụ điện 20μF nạp đến hiệu điện thế 10V có điện tích là:", o: ["200 μC", "2 μC", "0.5 μC", "200 C"], a: 0 },
+            { q: "Điện trường bên trong tụ điện phẳng là:", o: ["Điện trường đều", "Điện trường không đều", "Điện trường biến thiên", "Điện trường xoáy"], a: 0 },
+            { q: "Khi đưa tấm điện môi có ε > 1 vào giữa hai bản tụ (đang nối nguồn), điện dung C sẽ:", o: ["Tăng lên", "Giảm đi", "Không đổi", "Bằng 0"], a: 0 },
+            { q: "Hiệu điện thế ghi trên vỏ tụ điện (VD: 50V) có ý nghĩa gì?", o: ["Giá trị tối đa không được vượt quá", "Giá trị định mức phải đạt được", "Giá trị trung bình", "Giá trị tối thiểu"], a: 0 },
+            { q: "Năng lượng điện trường được đo bằng đơn vị:", o: ["Jun (J)", "Oat (W)", "Culong (C)", "Vôn (V)"], a: 0 },
+            { q: "Ghép nối tiếp 2 tụ giống nhau có điện dung C, điện dung bộ là:", o: ["C/2", "2C", "C", "C^2"], a: 0 },
+            { q: "Ghép song song 2 tụ giống nhau có điện dung C, điện dung bộ là:", o: ["2C", "C/2", "C", "C^2"], a: 0 }
+        ];
+
+        // ---------------------- BIẾN TOÀN CỤC ----------------------
+        let deviceType = 'pc';
+        let bootAnim;
+        let state, player, platforms, enemies, bullets, particles, cameraX, keys;
+        let canvas, ctx, sunsetBg;
+        let audioCtx, bgMusic, alertSound, explodeSound;
+        let animationId = null;
+
+        // ---------------------- HÀM KHỞI TẠO ----------------------
+        function selectDevice(type) {
+            deviceType = type;
+            document.getElementById('boot-screen').style.display = 'none';
+            document.getElementById('interface-layer').style.display = 'flex';
+            document.getElementById('main-menu-panel').style.display = 'block';
+            if (bootAnim) cancelAnimationFrame(bootAnim);
+        }
+
+        // Hiệu ứng boot
+        const bootCanvas = document.getElementById('boot-canvas');
+        const bootCtx = bootCanvas.getContext('2d');
+        function resizeBoot() {
+            bootCanvas.width = window.innerWidth;
+            bootCanvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resizeBoot);
+        resizeBoot();
+        function drawElectroBackground() {
+            const w = bootCanvas.width, h = bootCanvas.height;
+            bootCtx.fillStyle = '#010118';
+            bootCtx.fillRect(0, 0, w, h);
+            for (let i = 0; i < 30; i++) {
+                bootCtx.beginPath();
+                const startX = Math.random() * w;
+                const startY = Math.random() * h;
+                bootCtx.moveTo(startX, startY);
+                bootCtx.bezierCurveTo(
+                    startX + (Math.random() - 0.5) * 200,
+                    startY + (Math.random() - 0.5) * 200,
+                    startX + (Math.random() - 0.5) * 200,
+                    startY + (Math.random() - 0.5) * 200,
+                    startX + (Math.random() - 0.5) * 300,
+                    startY + (Math.random() - 0.5) * 300
+                );
+                bootCtx.strokeStyle = `rgba(0, 200, 255, ${0.2 + Math.random() * 0.3})`;
+                bootCtx.lineWidth = 1.5;
+                bootCtx.stroke();
+            }
+            for (let i = 0; i < 80; i++) {
+                bootCtx.beginPath();
+                bootCtx.arc(Math.random() * w, Math.random() * h, Math.random() * 3, 0, Math.PI * 2);
+                bootCtx.fillStyle = `rgba(0, 255, 255, ${Math.random() * 0.8})`;
+                bootCtx.fill();
+            }
+            const t = Date.now() / 200;
+            for (let i = 0; i < 12; i++) {
+                bootCtx.beginPath();
+                let x = w * 0.2 + Math.sin(t + i) * 100;
+                let y = h * 0.5 + Math.cos(t * 1.3 + i) * 150;
+                bootCtx.moveTo(x, y);
+                bootCtx.lineTo(x + (Math.sin(t * 2 + i) * 50), y + (Math.cos(t * 1.8 + i) * 50));
+                bootCtx.strokeStyle = `hsl(${180 + Math.sin(t + i) * 20}, 100%, 60%)`;
+                bootCtx.lineWidth = 2;
+                bootCtx.stroke();
+            }
+            bootAnim = requestAnimationFrame(drawElectroBackground);
+        }
+        drawElectroBackground();
+
+        // ================== LEADERBOARD MỚI ==================
+        function saveScore(playerName, timeSec, solved) {
+            if (solved < 50) return;
+            let scores = JSON.parse(localStorage.getItem("tudien_leaderboard_v2")) || [];
+            const newEntry = {
+                name: playerName,
+                time: timeSec,
+                solved: solved,
+                date: Date.now(),
+                dateStr: new Date().toLocaleString('vi-VN')
+            };
+            scores.push(newEntry);
+            scores.sort((a,b) => a.time - b.time);
+            if (scores.length > 100) scores = scores.slice(0,100);
+            localStorage.setItem("tudien_leaderboard_v2", JSON.stringify(scores));
+        }
+
+        function showLeaderboard() {
+            const scores = JSON.parse(localStorage.getItem("tudien_leaderboard_v2")) || [];
+            const container = document.getElementById("leaderboard-list");
+            if (scores.length === 0) {
+                container.innerHTML = '<div class="lb-entry" style="justify-content:center;">✨ Chưa có thành tích nào ✨</div>';
+            } else {
+                let html = `<div class="lb-entry lb-header">
+                    <span class="lb-rank">#</span>
+                    <span class="lb-name">Tên</span>
+                    <span class="lb-time">⏱️ Thời gian</span>
+                    <span class="lb-date">📅 Thời điểm</span>
+                </div>`;
+                scores.forEach((s, idx) => {
+                    const mins = Math.floor(s.time / 60);
+                    const secs = s.time % 60;
+                    const timeStr = `${mins}:${secs < 10 ? '0'+secs : secs}`;
+                    html += `<div class="lb-entry">
+                        <span class="lb-rank">${idx+1}</span>
+                        <span class="lb-name">${escapeHtml(s.name)}</span>
+                        <span class="lb-time">${timeStr}</span>
+                        <span class="lb-date">${s.dateStr || new Date(s.date).toLocaleString('vi-VN')}</span>
+                    </div>`;
+                });
+                container.innerHTML = html;
+            }
+            document.getElementById('leaderboard-overlay').style.display = 'flex';
+        }
+        function escapeHtml(str) { return str.replace(/[&<>]/g, function(m){if(m==='&') return '&amp;'; if(m==='<') return '&lt;'; if(m==='>') return '&gt;'; return m;}); }
+
+        // Âm thanh
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        bgMusic = document.getElementById('bg-music');
+        alertSound = document.getElementById('alert-sound');
+        explodeSound = document.getElementById('explode-sound');
+        function playLaser() {
+            if (audioCtx.state === 'suspended') audioCtx.resume();
+            const osc = audioCtx.createOscillator(); const gain = audioCtx.createGain();
+            osc.type = 'square'; osc.frequency.setValueAtTime(880, audioCtx.currentTime); osc.frequency.exponentialRampToValueAtTime(110, audioCtx.currentTime + 0.1);
+            gain.gain.setValueAtTime(0.1, audioCtx.currentTime); gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.1);
+            osc.connect(gain); gain.connect(audioCtx.destination); osc.start(); osc.stop(audioCtx.currentTime + 0.1);
+        }
+        function playHurt() {
+            if (audioCtx.state === 'suspended') audioCtx.resume();
+            const osc = audioCtx.createOscillator(); const gain = audioCtx.createGain();
+            osc.type = 'sawtooth'; osc.frequency.setValueAtTime(150, audioCtx.currentTime); osc.frequency.exponentialRampToValueAtTime(40, audioCtx.currentTime + 0.3);
+            gain.gain.setValueAtTime(0.2, audioCtx.currentTime); gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.3);
+            osc.connect(gain); gain.connect(audioCtx.destination); osc.start(); osc.stop(audioCtx.currentTime + 0.3);
+        }
+        function playAlert() { if (audioCtx.state === 'suspended') audioCtx.resume(); alertSound.play().catch(e=>console.log); }
+        function playExplode() { if (audioCtx.state === 'suspended') audioCtx.resume(); explodeSound.play().catch(e=>console.log); }
+
+        class SunsetCityBackground {
+            constructor(canvas, ctx, cameraX) { this.canvas = canvas; this.ctx = ctx; this.buildings = []; this.init(); }
+            init() { for (let i = 0; i < 40; i++) this.buildings.push({ x: i * 180 + Math.random() * 100, y: 0, w: 80 + Math.random() * 120, h: 150 + Math.random() * 300, color: `hsl(${20 + Math.random() * 30}, 70%, ${30 + Math.random() * 20}%)`, speed: 0.3 + Math.random() * 0.2 }); }
+            draw(camX) {
+                const w = this.canvas.width, h = this.canvas.height;
+                const grad = this.ctx.createLinearGradient(0, 0, 0, h);
+                grad.addColorStop(0, '#1a0f2e'); grad.addColorStop(0.4, '#3d1a4a'); grad.addColorStop(0.7, '#b84c2c'); grad.addColorStop(1, '#f4a261');
+                this.ctx.fillStyle = grad; this.ctx.fillRect(0, 0, w, h);
+                this.ctx.beginPath(); this.ctx.arc(w - 150, h - 200, 70, 0, Math.PI * 2); this.ctx.fillStyle = '#ffb347'; this.ctx.fill();
+                this.ctx.shadowBlur = 40; this.ctx.shadowColor = '#ff8c00'; this.ctx.fill(); this.ctx.shadowBlur = 0;
+                this.buildings.forEach(b => {
+                    let bx = (b.x - camX * b.speed) % (w + b.w);
+                    if (bx < -b.w) bx += w + b.w;
+                    if (bx > w) return;
+                    this.ctx.fillStyle = b.color; this.ctx.fillRect(bx, h - b.h, b.w, b.h);
+                    this.ctx.fillStyle = '#ffdd88';
+                    for (let y = 0; y < b.h; y += 40) for (let x = 10; x < b.w - 10; x += 30) this.ctx.fillRect(bx + x, h - b.h + y + 15, 10, 15);
+                });
+                this.ctx.fillStyle = 'rgba(255, 180, 100, 0.2)';
+                for (let i = 0; i < 10; i++) { this.ctx.beginPath(); this.ctx.ellipse(100 + i * 150 + (camX * 0.1) % 500, 100, 80, 40, 0, 0, Math.PI*2); this.ctx.fill(); }
+            }
+        }
+
+        // ---------------------- GAME START ----------------------
+        function startGame() {
+            const input = document.getElementById('player-name').value;
+            if (!input) return alert("Vui lòng nhập tên!");
+            
+            state = {
+                pName: input, playing: true, solved: 0, ammo: 5, streak: 0,
+                startTime: Date.now(), isQuiz: false, hp: 10, frame: 0,
+                unusedQs: Array.from(Array(FULL_QA_BANK.length).keys()),
+                spawnTimer: 0, spawnDelay: 90
+            };
+            platforms = [{ x: 0, y: canvas.height - 150, w: 2000, h: 500 }];
+            enemies = [];
+            bullets = [];
+            particles = [];
+            cameraX = 0;
+            player = {
+                x: 200, y: platforms[0].y - 70, w: 45, h: 70, vx: 0, vy: 0, side: 1, jumpCount: 0, groundY: platforms[0].y - 70,
+                legCycle: 0, shootAnim: 0
+            };
+            keys = {};
+            
+            document.getElementById('interface-layer').style.display = 'none';
+            document.getElementById('ui').style.display = 'block';
+            document.getElementById('game').style.display = 'block';
+            if (deviceType === 'mobile') document.getElementById('mobile-controls').style.display = 'flex';
+            
+            if (audioCtx.state === 'suspended') audioCtx.resume();
+            bgMusic.volume = 0.3; bgMusic.play().catch(e => console.log);
+            
+            sunsetBg = new SunsetCityBackground(canvas, ctx, cameraX);
+            updateHPDisplay();
+            if (animationId) cancelAnimationFrame(animationId);
+            loop();
+        }
+
+        function updateHPDisplay() { 
+            let h = ""; for(let i=0; i<10; i++) h += i < state.hp ? "❤️" : "🖤"; 
+            document.getElementById('hp-display').innerText = h; 
+        }
+
+        function showQuiz() {
+            if (state.unusedQs.length === 0) state.unusedQs = Array.from(Array(FULL_QA_BANK.length).keys());
+            const rIndex = Math.floor(Math.random() * state.unusedQs.length);
+            const realQIndex = state.unusedQs[rIndex];
+            const q = FULL_QA_BANK[realQIndex];
+            state.unusedQs.splice(rIndex, 1);
+            document.getElementById('q-txt').innerText = q.q;
+            const opts = document.getElementById('options'); opts.innerHTML = '';
+            q.o.forEach((opt, i) => {
+                const d = document.createElement('div'); d.className = 'opt'; d.innerText = opt;
+                d.onclick = () => {
+                    if(i === q.a) {
+                        state.solved++; 
+                        state.streak++;
+                        // *** TRẢ LỜI ĐÚNG: ĐƯỢC CỘNG ĐẠN (3 hoặc 5) ***
+                        state.ammo += (state.streak >= 3 ? 5 : 3);
+                        if(state.solved >= 50) finishGame(true);
+                    } else { 
+                        state.hp--; state.streak = 0; playHurt(); updateHPDisplay();
+                        if(state.hp <= 0) finishGame(false);
+                    }
+                    state.isQuiz = false; 
+                    document.getElementById('quiz-overlay').style.display = 'none';
+                };
+                opts.appendChild(d);
+            });
+            document.getElementById('quiz-overlay').style.display = 'flex';
+        }
+
+        function spawnPart(x, y, color) {
+            particles.push({ x: x, y: y, vx: (Math.random()-0.5)*10, vy: (Math.random()-0.5)*10, life: 30, color: color });
+        }
+
+        function drawPlayer(x, y, side) {
+            ctx.save(); ctx.translate(x + 22, y + 35); if(side < 0) ctx.scale(-1, 1);
+            ctx.shadowBlur = 8; ctx.shadowColor = "rgba(0,0,0,0.8)";
+            ctx.fillStyle = "#2a2a3a"; ctx.fillRect(-18, -30, 36, 55);
+            ctx.fillStyle = "#0a6a8a"; ctx.fillRect(-15, -25, 30, 20);
+            ctx.fillStyle = "#ffaa33"; ctx.fillRect(-8, -20, 16, 12);
+            ctx.fillStyle = "#f0c0a0"; ctx.beginPath(); ctx.arc(0, -35, 14, 0, Math.PI*2); ctx.fill();
+            ctx.fillStyle = "#000"; ctx.beginPath(); ctx.arc(-5, -38, 2, 0, Math.PI*2); ctx.fill(); ctx.beginPath(); ctx.arc(5, -38, 2, 0, Math.PI*2); ctx.fill();
+            ctx.fillStyle = "#1a1a2a"; ctx.fillRect(-16, -48, 32, 10);
+            let legOffset = 0; if (Math.abs(player.vx) > 1) { player.legCycle = (player.legCycle + 0.3) % (Math.PI * 2); legOffset = Math.sin(player.legCycle) * 12; } else player.legCycle = 0;
+            ctx.fillStyle = "#2a2a3a"; ctx.fillRect(-12, 30, 8, 15 + legOffset); ctx.fillRect(4, 30, 8, 15 - legOffset);
+            if (player.shootAnim > 0) { ctx.fillStyle = "#ffaa00"; ctx.fillRect(18, -10, 20, 6); ctx.fillRect(22, -18, 6, 12); player.shootAnim--; }
+            else { ctx.fillStyle = "#555"; ctx.fillRect(15, -5, 15, 5); }
+            ctx.restore();
+            ctx.fillStyle = "rgba(0,0,0,0.3)"; ctx.ellipse(x + 22, y + 70, 20, 8, 0, 0, Math.PI*2); ctx.fill();
+        }
+
+        function drawEnemy(x, y) {
+            let hover = Math.sin(state.frame * 0.1) * 5;
+            ctx.save(); ctx.translate(x + 20, y + 20 + hover);
+            ctx.fillStyle = "#aa2255"; ctx.beginPath(); ctx.ellipse(0, 0, 18, 22, 0, 0, Math.PI*2); ctx.fill();
+            ctx.fillStyle = "#ff4488"; ctx.beginPath(); ctx.ellipse(0, -8, 12, 12, 0, 0, Math.PI*2); ctx.fill();
+            ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.arc(-6, -12, 3, 0, Math.PI*2); ctx.fill(); ctx.beginPath(); ctx.arc(6, -12, 3, 0, Math.PI*2); ctx.fill();
+            ctx.fillStyle = "#000"; ctx.beginPath(); ctx.arc(-6, -12, 1, 0, Math.PI*2); ctx.fill(); ctx.beginPath(); ctx.arc(6, -12, 1, 0, Math.PI*2); ctx.fill();
+            ctx.restore();
+        }
+
+        // CẬP NHẬT GAME: QUÁI CHẬM, SPAWN THƯA, BẮN TRÚNG KHÔNG CỘNG ĐẠN
+        function update() {
+            if (!state.playing || state.isQuiz) return;
+            state.frame++;
+
+            // SPAWN CHẬM HƠN
+            if (state.spawnTimer <= 0) {
+                let delay = Math.max(75, 150 - Math.floor(state.solved / 2.5));
+                state.spawnDelay = delay;
+                let lastPlat = platforms[platforms.length-1];
+                let spawnX = lastPlat.x + lastPlat.w + 100;
+                let spawnY = lastPlat.y - 60;
+                enemies.push({ x: spawnX, y: spawnY, vx: 0, vy: 0, width: 40, height: 60, onGround: false, jumpCooldown: 0 });
+                state.spawnTimer = state.spawnDelay;
+            } else state.spawnTimer--;
+
+            // Cập nhật quái vật: tốc độ chậm
+            for (let i = 0; i < enemies.length; i++) {
+                const e = enemies[i];
+                e.vy += 0.7;
+                e.y += e.vy;
+                let dx = player.x - e.x;
+                let targetSpeed = (dx > 0 ? 1.5 : -1.5) + (state.solved / 85);
+                targetSpeed = Math.min(3.2, Math.max(-3.2, targetSpeed));
+                e.vx = e.vx * 0.92 + targetSpeed * 0.08;
+                e.x += e.vx;
+                
+                e.onGround = false;
+                for (let p of platforms) {
+                    if (e.x + 35 > p.x && e.x < p.x + p.w) {
+                        if (e.y + 55 > p.y && e.y + 55 < p.y + 15) {
+                            e.y = p.y - 55;
+                            e.vy = 0;
+                            e.onGround = true;
+                        }
+                        if (e.vy > 0 && e.y + 55 > p.y && e.y + 55 < p.y + 30) {
+                            e.y = p.y - 55;
+                            e.vy = 0;
+                            e.onGround = true;
+                        }
+                    }
+                }
+                if (e.y > canvas.height + 200) {
+                    let nearest = platforms.reduce((a,b) => Math.abs((a.x+a.w/2) - e.x) < Math.abs((b.x+b.w/2) - e.x) ? a : b);
+                    e.y = nearest.y - 55;
+                    e.vy = 0;
+                    e.onGround = true;
+                }
+                
+                // AI nhảy nhẹ
+                if (e.onGround && e.jumpCooldown <= 0) {
+                    let shouldJump = false;
+                    let frontX = e.x + (e.vx > 0 ? 40 : -20);
+                    let groundBelow = false;
+                    for (let p of platforms) {
+                        if (frontX > p.x && frontX < p.x + p.w && e.y + 55 > p.y - 10 && e.y + 55 < p.y + 40) groundBelow = true;
+                    }
+                    if (!groundBelow && Math.abs(e.vx) > 0.8) shouldJump = true;
+                    let bulletNear = bullets.some(b => Math.abs(b.x - e.x) < 70 && Math.abs(b.y - e.y) < 50);
+                    if (bulletNear) shouldJump = true;
+                    if (Math.random() < 0.008) shouldJump = true;
+                    
+                    if (shouldJump) {
+                        e.vy = -10.5;
+                        e.jumpCooldown = 25;
+                    }
+                }
+                if (e.jumpCooldown > 0) e.jumpCooldown--;
+            }
+
+            // Player logic
+            player.vy += 0.8; player.y += player.vy;
+            if(keys['ArrowRight'] || keys['KeyD']) { player.vx = 7 + (state.streak*0.3); player.side = 1; }
+            else if(keys['ArrowLeft'] || keys['KeyA']) { player.vx = -7 - (state.streak*0.3); player.side = -1; }
+            else player.vx *= 0.85;
+            player.x += player.vx;
+            let onGround = false;
+            platforms.forEach(p => {
+                if(player.x + player.w > p.x && player.x < p.x + p.w && player.y + player.h > p.y && player.y + player.h < p.y + player.vy + 10) {
+                    player.y = p.y - player.h; player.vy = 0; player.jumpCount = 0; onGround = true;
+                }
+            });
+            if((keys['Space'] || keys['KeyW']) && player.jumpCount < 2) { player.vy = -16; player.jumpCount++; for(let i=0;i<6;i++) spawnPart(player.x+22, player.y+70, '#0ff'); keys['Space'] = keys['KeyW'] = false; }
+            if(keys['KeyF'] && state.ammo > 0) { bullets.push({ x: player.x + (player.side > 0 ? 45 : -15), y: player.y + 30, vx: player.side * 15 }); state.ammo--; keys['KeyF'] = false; playLaser(); player.shootAnim = 8; }
+            cameraX += (player.x - cameraX - 350) * 0.1;
+            let last = platforms[platforms.length-1];
+            if(last.x < cameraX + canvas.width + 500) { let gap = 160 + Math.random()*150; let nY = canvas.height - 150 - Math.random()*200; platforms.push({ x: last.x + last.w + gap, y: nY, w: 600, h: 500 }); }
+            
+            // BẮN TRÚNG QUÁI: CHỈ TĂNG solved VÀ streak, KHÔNG TĂNG ĐẠN
+            for (let bi = 0; bi < bullets.length; bi++) {
+                let b = bullets[bi];
+                b.x += b.vx;
+                for (let ei = 0; ei < enemies.length; ei++) {
+                    let e = enemies[ei];
+                    if (Math.abs(b.x - e.x) < 40 && Math.abs(b.y - e.y) < 40) {
+                        bullets.splice(bi,1); enemies.splice(ei,1);
+                        state.solved++; 
+                        state.streak++;
+                        // *** KHÔNG CỘNG ĐẠN ***
+                        if(state.solved >= 50) finishGame(true);
+                        let flash = document.createElement('div'); flash.className = 'flash-red'; document.body.appendChild(flash); setTimeout(() => flash.remove(), 150);
+                        playExplode(); for(let p=0;p<12;p++) spawnPart(e.x+20, e.y+20, '#ff6600');
+                        break;
+                    }
+                }
+            }
+            bullets = bullets.filter(b => b.x > cameraX - 100 && b.x < cameraX + canvas.width + 100);
+            // Va chạm player - enemy -> quiz
+            for (let i=0; i<enemies.length; i++) {
+                let e = enemies[i];
+                if (player.x < e.x+40 && player.x+player.w > e.x && player.y < e.y+60 && player.y+player.h > e.y) {
+                    enemies.splice(i,1);
+                    state.isQuiz = true;
+                    let flash = document.createElement('div'); flash.className = 'flash-red'; document.body.appendChild(flash); setTimeout(() => flash.remove(), 150);
+                    playAlert(); showQuiz();
+                    break;
+                }
+            }
+            if(player.y > canvas.height + 100) { state.hp -= 2; player.y = platforms[platforms.length-2].y - 100; player.x = platforms[platforms.length-2].x + 50; player.vy = 0; playHurt(); updateHPDisplay(); if(state.hp <= 0) finishGame(false); }
+            particles.forEach((pt, i) => { pt.x += pt.vx; pt.y += pt.vy; pt.life--; if(pt.life <= 0) particles.splice(i,1); });
+            document.getElementById('fill').style.width = (state.solved * 100 / 50) + "%";
+            document.getElementById('count').innerText = state.solved;
+            document.getElementById('ammo').innerText = state.ammo;
+            document.getElementById('streak').innerText = state.streak;
+            document.getElementById('timer').innerText = Math.floor((Date.now() - state.startTime)/1000);
+        }
+
+        function draw() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            if (sunsetBg) sunsetBg.draw(cameraX);
+            ctx.save(); ctx.translate(-cameraX, 0);
+            platforms.forEach(p => { ctx.fillStyle = 'rgba(30,30,40,0.8)'; ctx.fillRect(p.x, p.y, p.w, p.h); ctx.strokeStyle = '#ffaa66'; ctx.lineWidth = 2; ctx.strokeRect(p.x, p.y, p.w, p.h); ctx.fillStyle = '#ffaa66'; ctx.fillRect(p.x, p.y, p.w, 5); });
+            enemies.forEach(en => drawEnemy(en.x, en.y));
+            ctx.fillStyle = 'yellow'; ctx.shadowBlur = 10; ctx.shadowColor = 'yellow'; bullets.forEach(b => ctx.fillRect(b.x, b.y, 20, 4)); ctx.shadowBlur = 0;
+            particles.forEach(pt => { ctx.fillStyle = pt.color; ctx.globalAlpha = pt.life / 30; ctx.fillRect(pt.x, pt.y, 4, 4); }); ctx.globalAlpha = 1;
+            drawPlayer(player.x, player.y, player.side);
+            ctx.restore();
+        }
+
+        function loop() { if(!state.playing) return; update(); draw(); requestAnimationFrame(loop); }
+
+        function finishGame(win) {
+            state.playing = false;
+            if (win && state.solved >= 50) { const timeSpent = Math.floor((Date.now() - state.startTime) / 1000); saveScore(state.pName, timeSpent, state.solved); }
+            document.getElementById('ui').style.display = 'none';
+            document.getElementById('mobile-controls').style.display = 'none';
+            document.getElementById('game').style.display = 'none';
+            document.getElementById('interface-layer').style.display = 'flex';
+            document.getElementById('main-menu-panel').style.display = 'none';
+            document.getElementById('end-menu-panel').style.display = 'block';
+            document.getElementById('v-title').innerText = win ? "MISSION ACCOMPLISHED" : "MISSION FAILED";
+            document.getElementById('v-title').style.color = win ? "#0ff" : "#ff0055";
+            document.getElementById('v-msg').innerHTML = `SCORE: ${state.solved}/50<br>⏱️ TIME: ${Math.floor((Date.now() - state.startTime)/1000)}s`;
+        }
+
+        // Khởi tạo canvas và gán sự kiện
+        canvas = document.getElementById('game');
+        ctx = canvas.getContext('2d');
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+        window.addEventListener('resize', () => { canvas.width = window.innerWidth; canvas.height = window.innerHeight; if(sunsetBg) sunsetBg = new SunsetCityBackground(canvas, ctx, cameraX); });
+        
+        document.getElementById('start-btn').onclick = startGame;
+        document.getElementById('lb-btn').onclick = showLeaderboard;
+        document.getElementById('lb-end-btn').onclick = showLeaderboard;
+        
+        // Sự kiện bàn phím
+        window.addEventListener('keydown', (e) => {
+            const code = e.code;
+            if (code === 'ArrowLeft' || code === 'ArrowRight' || code === 'ArrowUp' || 
+                code === 'KeyA' || code === 'KeyD' || code === 'KeyW' || code === 'Space' || code === 'KeyF') {
+                e.preventDefault();
+                if (code === 'Space' || code === 'KeyW') { keys['Space'] = true; keys['KeyW'] = true; } 
+                else if (code === 'ArrowLeft' || code === 'KeyA') { keys['ArrowLeft'] = true; keys['KeyA'] = true; }
+                else if (code === 'ArrowRight' || code === 'KeyD') { keys['ArrowRight'] = true; keys['KeyD'] = true; }
+                else if (code === 'KeyF') { keys['KeyF'] = true; }
+            }
+        });
+        window.addEventListener('keyup', (e) => {
+            const code = e.code;
+            if (code === 'ArrowLeft' || code === 'ArrowRight' || code === 'ArrowUp' || 
+                code === 'KeyA' || code === 'KeyD' || code === 'KeyW' || code === 'Space' || code === 'KeyF') {
+                e.preventDefault();
+                if (code === 'Space' || code === 'KeyW') { keys['Space'] = false; keys['KeyW'] = false; }
+                else if (code === 'ArrowLeft' || code === 'KeyA') { keys['ArrowLeft'] = false; keys['KeyA'] = false; }
+                else if (code === 'ArrowRight' || code === 'KeyD') { keys['ArrowRight'] = false; keys['KeyD'] = false; }
+                else if (code === 'KeyF') { keys['KeyF'] = false; }
+            }
+        });
+
+        const bindTouch = (id, keyCode) => {
+            const el = document.getElementById(id);
+            if(!el) return;
+            el.addEventListener('touchstart', (e) => { e.preventDefault(); keys[keyCode] = true; });
+            el.addEventListener('touchend', (e) => { e.preventDefault(); keys[keyCode] = false; });
+        };
+        bindTouch('btn-left', 'ArrowLeft');
+        bindTouch('btn-right', 'ArrowRight');
+        bindTouch('btn-jump', 'Space');
+        bindTouch('btn-shoot', 'KeyF');
+        
+        keys = {};
+    </script>
+</body>
+</html>
